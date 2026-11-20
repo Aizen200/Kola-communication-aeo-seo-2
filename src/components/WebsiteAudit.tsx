@@ -2,11 +2,12 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import AuditForm, { AUDIT_EVENT } from './AuditForm';
+import { hostOf, type AuditAnalysis, type AuditCategoryId as CategoryId, type SiteResult } from '@/lib/auditTypes';
+import { whatsappLink } from '@/lib/kolaContact';
 
 // Website audit: "Does ChatGPT know your business?" Scores a website on AI crawler
-// access, schema and llms.txt, and hands off to WhatsApp.
-
-const WHATSAPP_NUMBER = '918928984774'; // +91-8928984774, from kolacommunications.com
+// access, schema and llms.txt, adds an AI-written diagnosis, offers a PDF report
+// (results only, no fixes) and hands off to WhatsApp.
 
 const categories = [
   {
@@ -32,21 +33,22 @@ const categories = [
   },
 ] as const;
 
-type CategoryId = (typeof categories)[number]['id'];
-type Item = { id: string; label: string; pass: boolean; detail: string };
-type Category = { id: CategoryId; score: number; items: Item[] };
-type SiteResult = { url: string; score: number; categories: Category[] };
-type AuditResponse = { site: SiteResult };
+type AuditResponse = { site: SiteResult; analysis: AuditAnalysis; pdf: string; filename: string };
 
 const GOOD = '#3FA06B';
 const scoreColor = (n: number) => (n >= 80 ? GOOD : n >= 50 ? '#F2C14E' : '#FF4500');
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
-};
+
+function downloadPdf(base64: string, filename: string) {
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 function ScoreRing({ value, label }: { value: number; label?: string }) {
   const r = 38;
@@ -96,16 +98,6 @@ function StatusIcon({ state }: { state: 'pass' | 'partial' | 'fail' }) {
 }
 
 const categoryState = (score: number) => (score >= 80 ? 'pass' : score >= 40 ? 'partial' : 'fail');
-
-function whatsappLink(site: SiteResult) {
-  const failing = site.categories.flatMap((c) => c.items).filter((i) => !i.pass);
-  const lines = [
-    `Hi Kola Communications, I checked ${hostOf(site.url)} on "Does ChatGPT know your business?" and scored ${site.score}/100.`,
-    failing.length ? `Gaps: ${failing.slice(0, 6).map((i) => i.label).join('; ')}.` : '',
-    'Please fix this for me.',
-  ].filter(Boolean);
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
-}
 
 export default function WebsiteAudit() {
   const [url, setUrl] = useState('');
@@ -268,8 +260,27 @@ export default function WebsiteAudit() {
                   })}
                 </ul>
 
+                {result?.analysis?.summary && (
+                  <p className="mt-6 border-t border-paper/15 pt-5 text-[14px] leading-relaxed text-paper/80">
+                    {result.analysis.summary}
+                  </p>
+                )}
+
+                {result?.pdf && (
+                  <button
+                    type="button"
+                    onClick={() => downloadPdf(result.pdf, result.filename)}
+                    className="btn-orange mt-7 h-[56px] w-full justify-between px-7 text-[16px] hover:bg-white hover:text-ink"
+                  >
+                    Download PDF report
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 4v11m0 0-5-5m5 5 5-5M5 20h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                )}
+
                 <a
-                  className="btn mt-7 w-full justify-between bg-[#25D366] text-ink hover:bg-white"
+                  className="btn mt-3 w-full justify-between bg-[#25D366] text-ink hover:bg-white"
                   href={whatsappLink(site)}
                   target="_blank"
                   rel="noopener noreferrer"

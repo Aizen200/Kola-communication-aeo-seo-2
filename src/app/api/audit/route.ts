@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import type { AuditCategory as Category, AuditItem as Item, AuditSignals, SiteResult } from '@/lib/auditTypes';
+import { analyseAudit } from '@/lib/auditAnalysis';
+import { buildAuditPdf } from '@/lib/auditPdf';
 
 // Website audit: "Does ChatGPT know your business?"
 // Scores a website on three things: AI crawler access, schema, and llms.txt.
@@ -32,9 +35,6 @@ const ORG_TYPES = [
   'realestateagent', 'homeandconstructionbusiness', 'legalservice', 'accountingservice', 'manufacturer',
 ];
 
-type Item = { id: string; label: string; pass: boolean; detail: string };
-type Category = { id: 'crawlers' | 'schema' | 'llms'; score: number; items: Item[] };
-type SiteResult = { url: string; score: number; categories: Category[] };
 
 class AuditError extends Error {}
 
@@ -123,7 +123,25 @@ function rateLimited(ip: string) {
   const recent = (hits.get(ip) || []).filter((t) => now - t < 60_000);
   recent.push(now);
   hits.set(ip, recent);
-  return recent.length > 10;
+  return recent.length > 6;
+}
+
+// The same site checked again within 15 minutes reuses its report (saves AI calls).
+type Report = { site: SiteResult; analysis: Awaited<ReturnType<typeof analyseAudit>>; pdf: string; filename: string };
+const reports = new Map<string, { at: number; report: Report }>();
+const REPORT_TTL_MS = 15 * 60_000;
+
+async function buildReport(site: SiteResult): Promise<Report> {
+  const key = site.url.toLowerCase();
+  const cached = reports.get(key);
+  if (cached && Date.now() - cached.at < REPORT_TTL_MS) return cached.report;
+  const analysis = await analyseAudit(site);
+  const pdf = Buffer.from(await buildAuditPdf(site, analysis)).toString('base64');
+  const host = new URL(site.url).hostname.replace(/^www\./, '').replace(/[^a-z0-9.-]/gi, '-');
+  const report = { site, analysis, pdf, filename: `kola-website-audit-${host}.pdf` };
+  for (const [k, v] of Array.from(reports)) if (Date.now() - v.at > REPORT_TTL_MS) reports.delete(k);
+  reports.set(key, { at: Date.now(), report });
+  return report;
 }
 
 // ---------- Helpers ----------
@@ -169,6 +187,40 @@ function parseRobots(robots: string) {
     // Longest matching rule wins; Allow wins ties.
     rules.sort((a, b) => b.path.length - a.path.length || Number(b.allow) - Number(a.allow));
     return { allowed: rules[0].allow, explicit: specific.length > 0 };
+  };
+}
+
+const decode = (s: string) =>
+  s
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const attr = (tag: string, name: string) => tag.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, 'i'))?.[1] ?? '';
+
+// Homepage facts for the AI analysis and the PDF. Not part of the score.
+function pageSignals(html: string, finalUrl: URL, robots: string, wordCount: number): AuditSignals {
+  const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
+  const linkTags = html.match(/<link\b[^>]*>/gi) || [];
+  const h1s = Array.from(html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)).map((m) => decode(m[1])).filter(Boolean);
+  const description = metaTags.find((t) => /name\s*=\s*["']description["']/i.test(t));
+  const canonical = linkTags.find((t) => /rel\s*=\s*["']canonical["']/i.test(t));
+  return {
+    title: decode(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '').slice(0, 200),
+    metaDescription: description ? decode(attr(description, 'content')).slice(0, 320) : '',
+    h1: (h1s[0] ?? '').slice(0, 200),
+    h1Count: h1s.length,
+    canonical: canonical ? attr(canonical, 'href').slice(0, 300) : '',
+    lang: attr(html.match(/<html\b[^>]*>/i)?.[0] ?? '', 'lang').slice(0, 20),
+    https: finalUrl.protocol === 'https:',
+    sitemapInRobots: /^\s*sitemap\s*:/im.test(robots),
+    wordCount,
   };
 }
 
@@ -292,7 +344,7 @@ async function auditSite(input: string): Promise<SiteResult> {
       id: 'llms-format',
       label: 'llms.txt follows the standard format',
       pass: llmsValid,
-      detail: llmsValid ? 'Starts with a "# Title" heading' : llmsExists ? 'File should start with a "# Title" heading' : 'Add an llms.txt that summarises your business for AI tools',
+      detail: llmsValid ? 'Starts with a "# Title" heading' : llmsExists ? 'File does not follow the standard llms.txt format' : 'Not checked, because there is no llms.txt file',
     },
   ];
   const llmsScore = llmsValid ? 100 : llmsExists ? 50 : 0;
@@ -306,6 +358,7 @@ async function auditSite(input: string): Promise<SiteResult> {
       { id: 'schema', score: schemaScore, items: schemaItems },
       { id: 'llms', score: llmsScore, items: llmsItems },
     ],
+    signals: pageSignals(html, page.finalUrl, robotsText, words),
   };
 }
 
@@ -329,7 +382,8 @@ export async function POST(req: Request) {
 
   try {
     const [site, rival] = await Promise.all([auditSite(url), competitor ? auditSite(competitor) : Promise.resolve(null)]);
-    return NextResponse.json({ site, competitor: rival });
+    const report = await buildReport(site);
+    return NextResponse.json({ ...report, competitor: rival });
   } catch (err) {
     const message = err instanceof AuditError ? err.message : 'Something went wrong while checking. Please try again.';
     return NextResponse.json({ error: message }, { status: 422 });
