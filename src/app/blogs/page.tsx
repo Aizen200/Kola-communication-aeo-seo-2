@@ -18,7 +18,7 @@ export default function BlogsPage() {
     <>
       <Motion />
       <Header />
-      <main id="main" className="pt-28 sm:pt-32">
+      <main id="main" className="pt-16 sm:pt-20">
         <section className="section">
           <div className="wrap">
             <div className="max-w-[780px]">

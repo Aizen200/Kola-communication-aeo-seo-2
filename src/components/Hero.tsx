@@ -118,7 +118,7 @@ function HeroVisual() {
 
 export default function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="flex flex-col justify-center pb-12 pt-24 lg:min-h-[100svh] lg:pb-8 lg:pt-24">
+    <section id="top" aria-labelledby="hero-title" className="flex flex-col justify-center pb-0 pt-24 lg:min-h-[100svh] lg:pt-24">
       <div className="wrap grid items-center gap-14 lg:grid-cols-[1.12fr_1fr] lg:gap-12">
         <div>
           <div data-reveal className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-paper py-1 pl-1 pr-3 text-[12px] font-semibold uppercase tracking-[0.06em]">

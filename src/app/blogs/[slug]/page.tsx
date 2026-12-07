@@ -39,7 +39,7 @@ export default async function BlogDetailPage({
     <>
       <Motion />
       <Header />
-      <main id="main" className="pt-28 sm:pt-32">
+      <main id="main" className="pt-16 sm:pt-20">
         <article className="section">
           <div className="wrap max-w-[820px]">
             <Link href="/blogs" className="btn-link text-[14px]">

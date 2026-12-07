@@ -19,7 +19,7 @@ const practices = [
 
 export default function WhoWeHelp() {
   return (
-    <section id="who-we-help" className="section">
+    <section id="who-we-help" className="section pb-0">
       <div className="wrap grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
         <div data-reveal className="dot-shadow mr-3">
           <div className="halftone aspect-[4/3.4] rounded-2xl border border-ink">

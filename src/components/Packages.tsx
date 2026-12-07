@@ -62,7 +62,7 @@ function Cross() {
 
 export default function Packages() {
   return (
-    <section id="packages" className="section">
+    <section id="packages" className="section pb-0">
       <div className="wrap">
         <span className="label">Packages</span>
         <h2 className="h-section mb-14 max-w-[900px]">

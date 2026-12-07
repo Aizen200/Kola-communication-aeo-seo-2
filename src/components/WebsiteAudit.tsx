@@ -141,7 +141,7 @@ export default function WebsiteAudit() {
   const site = result?.site;
 
   return (
-    <section id="audit" className="section">
+    <section id="audit" className="section pb-0">
       <div className="wrap relative grid items-stretch gap-12 lg:grid-cols-[1.1fr_1fr]">
         <div className={`flex flex-col gap-8 ${!site ? 'justify-between' : ''}`}>
           <div>

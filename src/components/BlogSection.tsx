@@ -7,7 +7,7 @@ export default function BlogSection() {
   const featuredPosts = blogPosts.filter((post) => post.featured).slice(0, 3);
 
   return (
-    <section id="blogs" className="section">
+    <section id="blogs" className="section pb-0">
       <div className="wrap">
         <div className="mb-10 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div>

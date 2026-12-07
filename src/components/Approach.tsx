@@ -81,7 +81,7 @@ export default function Approach() {
           <span className="label text-ink/60">How we work</span>
           <h2 className="h-section max-w-[900px]">Every project starts with a clear goal and ends with a result we can point to.</h2>
 
-          <div className="mt-12 space-y-6 pb-4">
+          <div className="mt-12 space-y-6">
             {steps.map((s, i) => (
               <div
                 key={s.no}
@@ -110,7 +110,7 @@ export default function Approach() {
         </div>
       </section>
 
-      <section aria-label="Our values" className="section">
+      <section aria-label="Our values" className="section pb-0">
         <div className="wrap grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {values.map((v, i) => (
             <article
