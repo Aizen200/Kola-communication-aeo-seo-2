@@ -19,17 +19,17 @@ const practices = [
 
 export default function WhoWeHelp() {
   return (
-    <section id="who-we-help" className="section pb-10 sm:pb-12 lg:pb-14">
+    <section id="who-we-help" className="section">
       <div className="wrap grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
         <div data-reveal className="dot-shadow mr-3">
           <div className="halftone aspect-[4/3.4] rounded-2xl border border-ink">
             <img
-              src="/images/aeo-chatgpt.jpg"
-              alt="Person typing a question into ChatGPT on a laptop"
+              src="/images/aeo-workspace.jpg"
+              alt="Strategist working on Answer Engine Optimisation at a minimalist desk"
               width={1400}
-              height={787}
+              height={1000}
               loading="lazy"
-              className="h-full w-full object-cover object-[60%_center]"
+              className="h-full w-full object-cover"
             />
           </div>
         </div>

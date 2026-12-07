@@ -110,7 +110,7 @@ export default function Approach() {
         </div>
       </section>
 
-      <section aria-label="Our values" className="section pb-0">
+      <section aria-label="Our values" className="section">
         <div className="wrap grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {values.map((v, i) => (
             <article

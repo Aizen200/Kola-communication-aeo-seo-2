@@ -8,6 +8,7 @@ import Packages from '@/components/Packages';
 import WebsiteAudit from '@/components/WebsiteAudit';
 import WhoWeHelp from '@/components/WhoWeHelp';
 import Approach from '@/components/Approach';
+import BlogSection from '@/components/BlogSection';
 import Faq from '@/components/Faq';
 import ClosingBanner from '@/components/ClosingBanner';
 import Contact from '@/components/Contact';
@@ -28,6 +29,7 @@ export default function Home() {
         <CaseStudies />
         <WebsiteAudit />
         <Packages />
+        <BlogSection />
         <Faq />
         <ClosingBanner />
         <Contact />

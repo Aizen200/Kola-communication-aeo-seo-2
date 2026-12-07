@@ -142,35 +142,53 @@ export default function WebsiteAudit() {
 
   return (
     <section id="audit" className="section">
-      <div className="wrap relative grid items-start gap-12 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          <span className="label">Website audit</span>
-          <h2 className="h-section">
-            Does ChatGPT know your business?
-          </h2>
-          <p className="mt-7 max-w-[520px] text-[18px] leading-relaxed text-muted">
-            When ChatGPT answers a question and attributes the information to your website by name, that is a brand signal that is difficult to manufacture any other way.
-          </p>
+      <div className="wrap relative grid items-stretch gap-12 lg:grid-cols-[1.1fr_1fr]">
+        <div className={`flex flex-col gap-8 ${!site ? 'justify-between' : ''}`}>
+          <div>
+            <span className="label">Website audit</span>
+            <h2 className="h-section">
+              Does ChatGPT know your business?
+            </h2>
+            <p className="mt-6 max-w-[520px] text-[18px] leading-relaxed text-muted">
+              When ChatGPT answers a question and attributes the information to your website by name, that is a brand signal that is difficult to manufacture any other way.
+            </p>
 
-          <p className="mt-10 text-[13px] font-bold uppercase tracking-[0.2em] text-muted">Enter your website. Get a score for:</p>
-          <ol className="mt-5 border-t border-ink/15">
-            {categories.map((cat) => {
-              const mine = site?.categories.find((c) => c.id === cat.id)?.score;
-              return (
-                <li key={cat.id} className="flex items-center gap-5 border-b border-ink/15 py-4">
-                  <span className="display w-8 shrink-0 text-[15px] tracking-normal text-orange">{cat.no}</span>
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-[19px] font-bold tracking-[-0.015em]">{cat.title}</h3>
-                      {mine !== undefined && (
-<span className="text-[14px] font-bold">{mine}/100</span>
-                      )}
+            <p className="mt-8 text-[13px] font-bold uppercase tracking-[0.2em] text-muted">Enter your website. Get a score for:</p>
+            <ol className="mt-4 border-t border-ink/15">
+              {categories.map((cat) => {
+                const mine = site?.categories.find((c) => c.id === cat.id)?.score;
+                return (
+                  <li key={cat.id} className="flex items-center gap-5 border-b border-ink/15 py-4">
+                    <span className="display w-8 shrink-0 text-[15px] tracking-normal text-orange">{cat.no}</span>
+                    <div className="flex-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="text-[19px] font-bold tracking-[-0.015em]">{cat.title}</h3>
+                        {mine !== undefined && (
+                          <span className="text-[14px] font-bold">{mine}/100</span>
+                        )}
+                      </div>
                     </div>
-                                      </div>
-                </li>
-              );
-            })}
-          </ol>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+
+          {!site && (
+            <div className="rounded-2xl border border-ink/15 bg-sand p-6">
+              <div className="kicker text-[11px] text-muted">AI engines checked</div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {['ChatGPT', 'Perplexity', 'Claude', 'Google Gemini'].map((engine) => (
+                  <span key={engine} className="rounded-full border border-ink/20 bg-paper px-3.5 py-1.5 text-[13px] font-semibold text-ink">
+                    {engine}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-3 text-[13px] leading-relaxed text-muted">
+                Downloadable PDF summary included—results only, zero spam.
+              </p>
+            </div>
+          )}
 
           {site && (
             <div className="mt-10 space-y-6">
@@ -199,32 +217,37 @@ export default function WebsiteAudit() {
           )}
         </div>
 
-        <div className="space-y-8 lg:sticky lg:top-28">
+        <div className={`flex flex-col gap-8 ${!site ? 'justify-between' : ''}`}>
           <div data-reveal className="dot-shadow">
             <div className="rounded-2xl border border-ink bg-paper p-7 sm:p-9">
-            <div className="kicker text-[11px] text-muted">Free website audit</div>
-            <h3 className="display mt-4 text-[32px] sm:text-[40px]">Does ChatGPT know your business?</h3>
-            <p className="mt-4 text-[15px] leading-relaxed text-muted">
-              Check your AI crawler access, schema and llms.txt.
-            </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="kicker text-[11px] text-muted">Free website audit</span>
+                <span className="rounded-full bg-orange/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-orange">
+                  Instant &middot; No signup
+                </span>
+              </div>
+              <h3 className="display mt-4 text-[30px] sm:text-[36px]">Get your AI readiness score in seconds.</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted">
+                Check your AI crawler access, schema and llms.txt.
+              </p>
 
-            <div className="mt-6">
-              <AuditForm id="audit-url" value={url} onChange={setUrl} onSubmit={() => runAudit(url)} loading={loading} />
-              {loading && (
-                <p className="mt-3 text-[13px] text-muted" aria-live="polite">
-                  Checking robots.txt, AI crawler access, schema and llms.txt…
-                </p>
-              )}
-              {error && (
-                <p className="mt-3 bg-orange px-3 py-2 text-[14px] font-bold" role="alert">
-                  {error}
-                </p>
-              )}
-            </div>
+              <div className="mt-6">
+                <AuditForm id="audit-url" value={url} onChange={setUrl} onSubmit={() => runAudit(url)} loading={loading} />
+                {loading && (
+                  <p className="mt-3 text-[13px] text-muted" aria-live="polite">
+                    Checking robots.txt, AI crawler access, schema and llms.txt…
+                  </p>
+                )}
+                {error && (
+                  <p className="mt-3 bg-orange px-3 py-2 text-[14px] font-bold" role="alert">
+                    {error}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-ink p-7 text-paper sm:p-8" aria-live="polite">
+          <div className={`rounded-2xl bg-ink p-7 text-paper sm:p-8 ${site ? 'lg:sticky lg:top-24' : ''}`} aria-live="polite">
             {!site ? (
               <>
                 <div className="kicker text-[11px] text-paper/70">Sample report preview, not a real site</div>

@@ -40,7 +40,7 @@ const caseStudies = [
 
 export default function CaseStudies() {
   return (
-    <section id="case-studies" className="pb-20 pt-10 sm:pb-24 sm:pt-12 lg:pb-32 lg:pt-14">
+    <section id="case-studies" className="section">
       <div className="wrap">
         <div className="mb-10 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div>

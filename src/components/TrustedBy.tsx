@@ -34,7 +34,7 @@ function LogoRow({ logos, reverse = false, hidden = false }: { logos: typeof cli
 
 export default function TrustedBy() {
   return (
-    <section aria-labelledby="trusted-title" className="pb-6 pt-20 sm:pt-24">
+    <section aria-labelledby="trusted-title" className="section">
       <div className="wrap flex flex-col items-center text-center">
         <span className="label">Trusted by growing businesses</span>
         <h2 id="trusted-title" className="h-section">199+ Global Founders &amp; Clients</h2>

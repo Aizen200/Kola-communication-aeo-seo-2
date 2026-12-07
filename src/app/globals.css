@@ -48,7 +48,7 @@
   }
 
   .section {
-    @apply py-20 sm:py-24 lg:py-32;
+    @apply py-14 sm:py-[68px] lg:py-[90px];
   }
 
   /* Heavy, tightly tracked Archivo headline */

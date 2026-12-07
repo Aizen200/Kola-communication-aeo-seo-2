@@ -5,12 +5,13 @@ import Arrow from './Arrow';
 import Logo from './Logo';
 
 const links = [
-  { href: '#expertise', label: 'SEO, AEO & GEO' },
-  { href: '#case-studies', label: 'Projects' },
-  { href: '#packages', label: 'Packages' },
-  { href: '#audit', label: 'Website Audit' },
-  { href: '#approach', label: 'How we work' },
-  { href: '#faq', label: 'FAQs' },
+  { href: '/#expertise', label: 'SEO, AEO & GEO' },
+  { href: '/#case-studies', label: 'Projects' },
+  { href: '/#packages', label: 'Packages' },
+  { href: '/#audit', label: 'Website Audit' },
+  { href: '/#approach', label: 'How we work' },
+  { href: '/blogs', label: 'Blogs' },
+  { href: '/#faq', label: 'FAQs' },
 ];
 
 const pill = 'rounded-full border border-ink/15 bg-paper/75 backdrop-blur-md';
@@ -28,11 +29,12 @@ export default function Header() {
   // Highlight the link for the section currently in view
   useEffect(() => {
     const sections = links
-      .map((l) => document.querySelector<HTMLElement>(l.href))
+      .filter((l) => l.href.startsWith('/#'))
+      .map((l) => document.querySelector<HTMLElement>(l.href.slice(1)))
       .filter((el): el is HTMLElement => !!el);
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => e.isIntersecting && setActive(`#${e.target.id}`));
+        entries.forEach((e) => e.isIntersecting && setActive(`/#${e.target.id}`));
       },
       { rootMargin: '-45% 0px -50% 0px' }
     );
@@ -44,7 +46,7 @@ export default function Header() {
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <div className="flex items-center justify-between gap-3">
         <div className={`flex items-center gap-6 py-2 pl-3 pr-3 lg:pr-6 ${pill}`}>
-          <a href="#top" aria-label="Kola Communications home" className="py-1.5">
+          <a href="/" aria-label="Kola Communications home" className="py-1.5">
             <Logo />
           </a>
           <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex">
@@ -62,7 +64,7 @@ export default function Header() {
         </div>
 
         <div className={`flex items-center gap-2 p-1.5 ${pill}`}>
-          <a href="#contact" className="btn-dark min-h-[40px] text-[14px]">
+          <a href="/#contact" className="btn-dark min-h-[40px] text-[14px]">
             <span className="hidden sm:inline">Book a strategy call</span>
             <span className="sm:hidden">Book a call</span>
             <Arrow size={14} />
